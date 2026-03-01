@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Creator OS · CharanMG3</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',system-ui,sans-serif;background:#09090f;min-height:100vh;color:#e4e0d8;overflow-x:hidden}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-thumb{background:#2a2a3a;border-radius:4px}
+button{cursor:pointer;border:none;background:none;font-family:inherit;transition:all .15s}
+button:hover{opacity:.82}
+input,select{outline:none;font-family:inherit}
+.fadein{animation:fi .3s ease}
+@keyframes fi{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.pulse{animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(245,158,11,.5)}50%{box-shadow:0 0 0 6px rgba(245,158,11,0)}}
+.flash{animation:fl .4s ease 3}
+@keyframes fl{0%,100%{transform:scale(1)}50%{transform:scale(1.09)}}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:10px;font-weight:700;letter-spacing:.5px}
+
+/* Header */
+#header{background:linear-gradient(135deg,#0e0e18,#0b0b14);border-bottom:1px solid rgba(255,255,255,.05);padding:16px 20px 12px;position:sticky;top:0;z-index:100}
+#hi{max-width:820px;margin:0 auto}
+#top-row{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px}
+#brand-lbl{font-size:10px;letter-spacing:3px;color:#f59e0b;font-weight:700;margin-bottom:3px;font-family:'JetBrains Mono',monospace;text-transform:uppercase}
+#brand-name{font-size:24px;font-weight:800;color:#fff;letter-spacing:-.5px}
+#brand-date{font-size:13px;color:#374151;margin-top:2px;font-family:'JetBrains Mono',monospace}
+#view-lbl{margin-left:8px;color:#a78bfa;font-size:11px;display:none}
+#right-col{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+#time-disp{font-size:26px;font-weight:700;color:#f59e0b;font-family:'JetBrains Mono',monospace}
+#counters{display:flex;gap:6px}
+.cbadge{padding:3px 10px;border-radius:10px;font-size:11px;font-family:'JetBrains Mono',monospace}
+#prow{display:flex;align-items:center;gap:7px}
+#pbwrap{width:120px;height:4px;background:#1e1e2e;border-radius:8px;overflow:hidden}
+#pbar{height:100%;background:linear-gradient(90deg,#f59e0b,#ef4444);transition:width .4s;width:0%}
+#ppct{font-size:11px;color:#6b7280;font-family:'JetBrains Mono',monospace}
+#tabs{display:flex;gap:4px;margin-top:12px;overflow-x:auto;padding-bottom:3px}
+.dtab{padding:6px 10px;border-radius:9px;flex-shrink:0;min-width:54px;text-align:center;cursor:pointer;transition:all .15s;border:1px solid transparent}
+.ta{font-size:9px;font-weight:700;letter-spacing:1.5px;font-family:'JetBrains Mono',monospace;opacity:.75}
+.tn{font-size:17px;font-weight:800;line-height:1.1;margin-top:1px}
+.tm{font-size:9px;font-family:'JetBrains Mono',monospace;opacity:.65;margin-top:1px;min-height:11px}
+
+/* Body */
+#body{max-width:820px;margin:0 auto;padding:12px 16px 100px}
+#toolbar{display:flex;gap:7px;margin-bottom:12px;flex-wrap:wrap;align-items:center}
+#daybadge{padding:5px 14px;border-radius:20px;font-size:11px;font-weight:700;letter-spacing:1.5px;font-family:'JetBrains Mono',monospace}
+#tc{margin-left:auto;font-size:11px;color:#252535;font-family:'JetBrains Mono',monospace}
+
+/* API Key banner */
+#apikey-banner{background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.25);border-radius:12px;padding:12px 16px;margin-bottom:12px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#apikey-inp{flex:1;min-width:200px;background:rgba(255,255,255,.06);border:1px solid rgba(239,68,68,.3);border-radius:8px;padding:7px 11px;font-size:12px;color:#e4e0d8}
+#apikey-inp::placeholder{color:#4b5563}
+#apikey-save{padding:7px 14px;border-radius:8px;background:#ef4444;color:#fff;font-size:12px;font-weight:700}
+#apikey-ok{background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.25);border-radius:12px;padding:10px 16px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;font-size:11px;color:#22c55e}
+#apikey-change{font-size:10px;color:#6b7280;text-decoration:underline;cursor:pointer;border:none;background:none}
+
+/* Panels */
+.panel{border-radius:14px;margin-bottom:14px;overflow:hidden}
+.bubble-wrap{display:flex}
+.bubble-wrap.u{justify-content:flex-end}
+.bubble{max-width:82%;padding:7px 11px;font-size:12px;line-height:1.5}
+.ba{border-radius:12px 12px 12px 2px;background:rgba(255,255,255,.04);color:#e4e0d8;border:1px solid rgba(255,255,255,.05)}
+.bu{border-radius:12px 12px 2px 12px;background:rgba(167,139,250,.16);color:#c4b5fd;border:1px solid rgba(167,139,250,.2)}
+
+/* Task list */
+.tent{display:flex;position:relative}
+.tcol{width:88px;flex-shrink:0;padding-top:15px;padding-right:12px;text-align:right;font-size:12px;font-family:'JetBrains Mono',monospace;color:#3a3a50}
+.tlcol{width:22px;flex-shrink:0;display:flex;flex-direction:column;align-items:center;padding-top:18px}
+.tldot{border-radius:50%;flex-shrink:0;z-index:2}
+.tlline{width:1px;flex:1;min-height:26px;margin-top:3px}
+.ccol{flex:1;margin:5px 0 6px 10px;overflow:visible}
+.tcard{padding:11px 14px;border-radius:11px;display:flex;align-items:flex-start;gap:11px;cursor:pointer;transition:all .2s;border:1px solid rgba(255,255,255,.03);overflow:visible}
+.tcard:hover{filter:brightness(1.12)}
+/* CURRENT TASK — big glowing hero */
+.tcard.is-current{
+  padding:20px 20px 22px;
+  border-radius:16px;
+  background:linear-gradient(135deg,rgba(245,158,11,.13),rgba(251,146,60,.07)) !important;
+  border:1.5px solid rgba(245,158,11,.4) !important;
+  box-shadow:0 0 0 4px rgba(245,158,11,.07), 0 8px 32px rgba(245,158,11,.12);
+  overflow:visible;
+}
+.chkb{width:20px;height:20px;border-radius:6px;border:2px solid rgba(255,255,255,.12);flex-shrink:0;margin-top:2px;display:flex;align-items:center;justify-content:center}
+.ttitle{font-size:15px;font-weight:500;line-height:1.7;color:#e4e0d8;overflow:visible}
+.ttitle.is-current{font-size:19px;font-weight:700;color:#fbbf24;line-height:1.65;letter-spacing:-.2px;overflow:visible}
+.nowbadge{display:inline-block;margin-left:8px;margin-top:2px;font-size:9px;color:#000;background:#f59e0b;font-family:'JetBrains Mono',monospace;font-weight:700;padding:2px 7px;border-radius:6px;vertical-align:middle;letter-spacing:.5px}
+.tmeta{display:flex;gap:7px;margin-top:4px;flex-wrap:wrap;align-items:center;font-size:11px}
+.tmeta.is-current{font-size:12px;margin-top:6px;gap:10px}
+.conflict-badge{font-size:10px;color:#fb923c;font-family:'JetBrains Mono',monospace;background:rgba(251,146,60,.12);padding:2px 7px;border-radius:8px}
+.subwrap{margin-left:31px;margin-top:4px}
+.subi{display:flex;align-items:center;gap:7px;padding:4px 0;cursor:pointer}
+.subcb{width:14px;height:14px;border-radius:4px;border:1.5px solid rgba(255,255,255,.09);flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.subtxt{font-size:13px;color:#9ca3af}
+.sirow{margin-left:31px;margin-top:4px;display:flex;gap:5px}
+.sinp{font-size:12px;background:transparent;border:none;border-bottom:1px solid rgba(255,255,255,.05);padding:3px 0;color:#4b5563;width:160px;transition:border-color .2s}
+.sinp:focus{border-color:rgba(167,139,250,.3);color:#9ca3af;outline:none}
+.sadd{font-size:11px;color:#a78bfa;display:none}
+
+/* Conflict info box */
+.conflict-box{background:rgba(251,146,60,.07);border:1px solid rgba(251,146,60,.22);border-radius:10px;padding:9px 12px;margin-bottom:10px;font-size:11px;color:#fb923c}
+
+/* Summary */
+#summary{margin-top:18px;padding:13px;border-radius:11px;background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.04);display:flex;gap:18px;flex-wrap:wrap}
+.sv{font-size:16px;font-weight:700;font-family:'JetBrains Mono',monospace}
+.sl{font-size:10px;color:#2e2e40;margin-top:1px}
+
+/* Add form */
+.ainp{background:rgba(255,255,255,.04);border:1px solid rgba(167,139,250,.16);border-radius:8px;padding:7px 11px;font-size:12px;color:#e4e0d8}
+.ainp::placeholder{color:#4b5563}
+.addinp{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);border-radius:7px;padding:6px 9px;font-size:12px;color:#e4e0d8}
+.addinp::placeholder{color:#4b5563}
+
+/* FAB */
+#fab{position:fixed;bottom:22px;right:18px;width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#4f46e5);color:#fff;font-size:20px;box-shadow:0 4px 18px rgba(124,58,237,.4);z-index:200;display:flex;align-items:center;justify-content:center}
+</style>
+</head>
+<body>
+
+<div id="header">
+  <div id="hi">
+    <div id="top-row">
+      <div>
+        <div id="brand-lbl">CREATOR OS</div>
+        <div id="brand-name">CharanMG3</div>
+        <div id="brand-date"><span id="date-lbl"></span><span id="view-lbl">viewing ←</span></div>
+      </div>
+      <div id="right-col">
+        <div id="time-disp">--:--</div>
+        <div id="counters">
+          <div class="cbadge" style="background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.2);color:#f59e0b">IG <span id="ig-n">0</span>✓</div>
+          <div class="cbadge" style="background:rgba(6,182,212,.12);border:1px solid rgba(6,182,212,.2);color:#06b6d4">Pages <span id="pg-n">0</span>✓</div>
+        </div>
+        <div id="prow"><div id="pbwrap"><div id="pbar"></div></div><span id="ppct">0%</span></div>
+      </div>
+    </div>
+    <div id="tabs"></div>
+  </div>
+</div>
+
+<div id="body">
+  <div id="toolbar">
+    <div id="daybadge"></div>
+    <button class="chip" id="btn-ai"   style="background:rgba(167,139,250,.08);color:#a78bfa;border:1px solid rgba(167,139,250,.2)">✦ AI ▼</button>
+    <button class="chip" id="btn-add"  style="background:rgba(251,146,60,.08);color:#fb923c;border:1px solid rgba(251,146,60,.2)">+ Add Task</button>
+    <button class="chip" id="btn-yday" style="background:rgba(100,116,139,.08);color:#94a3b8;border:1px solid rgba(100,116,139,.2)">◀ Yesterday</button>
+    <button class="chip" id="btn-key"  style="background:rgba(239,68,68,.07);color:#f87171;border:1px solid rgba(239,68,68,.2)">⚙ API Key</button>
+    <button class="chip" onclick="pickSaveFile()" style="background:rgba(34,197,94,.07);color:#4ade80;border:1px solid rgba(34,197,94,.2)">📁 Save File</button>
+    <button class="chip" onclick="pickLoadFile()" style="background:rgba(96,165,250,.07);color:#60a5fa;border:1px solid rgba(96,165,250,.2)">↑ Load Data</button>
+    <span id="tc"></span>
+    <span id="save-ind" style="font-size:9px;font-family:'JetBrains Mono',monospace;margin-left:4px"></span>
+  </div>
+
+  <!-- File status bar -->
+  <div id="file-status" style="font-size:10px;margin-bottom:10px;padding:7px 12px;background:rgba(255,255,255,.02);border-radius:9px;border:1px solid rgba(255,255,255,.04)"></div>
+
+  <!-- API Key setup -->
+  <div id="apikey-banner">
+    <div style="flex:1;min-width:200px">
+      <div style="font-size:11px;font-weight:700;color:#ef4444;margin-bottom:4px">⚠ AI needs your Anthropic API Key to work</div>
+      <div style="font-size:10px;color:#6b7280">Get it free at <b style="color:#f87171">console.anthropic.com</b> → API Keys. Stored only on your device.</div>
+    </div>
+    <input id="apikey-inp" class="addinp" placeholder="sk-ant-api03-..." style="flex:1;min-width:220px;background:rgba(255,255,255,.06);border:1px solid rgba(239,68,68,.3);border-radius:8px;padding:7px 11px;font-size:12px;color:#e4e0d8">
+    <button id="apikey-save" style="padding:7px 14px;border-radius:8px;background:#ef4444;color:#fff;font-size:12px;font-weight:700;flex-shrink:0">Save Key</button>
+  </div>
+  <div id="apikey-ok" style="display:none">
+    <span>✓ API Key saved — AI assistant is active</span>
+    <button id="apikey-change">change key</button>
+  </div>
+  <!-- Persistence tip (shown once) -->
+  <div id="persist-tip" style="display:none;background:rgba(96,165,250,.07);border:1px solid rgba(96,165,250,.2);border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:11px;color:#93c5fd;display:flex;justify-content:space-between;align-items:center;gap:12px">
+    <span>💾 <b>Keep your data safe:</b> Click <b>↓ Backup</b> to save a file after each session. Use <b>↑ Restore</b> to load it back if browser clears data.</span>
+    <button onclick="document.getElementById('persist-tip').style.display='none';localStorage.setItem('cros-tip-done','1')" style="font-size:10px;color:#60a5fa;flex-shrink:0;border:none;background:none;cursor:pointer;text-decoration:underline">Got it</button>
+  </div>
+
+  <!-- AI Panel -->
+  <div id="ai-panel" style="display:none;background:rgba(167,139,250,.05);border:1px solid rgba(167,139,250,.16);border-radius:14px;margin-bottom:14px;overflow:hidden">
+    <div style="padding:8px 14px;border-bottom:1px solid rgba(167,139,250,.08);font-size:9px;color:#a78bfa;font-weight:700;letter-spacing:2px;font-family:'JetBrains Mono',monospace">✦ PERSONAL ASSISTANT</div>
+    <div id="chat" style="max-height:210px;overflow-y:auto;padding:11px 14px;display:flex;flex-direction:column;gap:7px"></div>
+    <div style="display:flex;gap:7px;padding:9px 14px;border-top:1px solid rgba(167,139,250,.07)">
+      <input id="ai-inp" class="ainp" style="flex:1" placeholder="'Nike collab form March 2 at 6pm' · 'I'm tired skip night' · 'tomorrow 3pm analytics review'">
+      <button id="ai-send" style="padding:7px 14px;border-radius:8px;background:#7c3aed;color:#fff;font-size:12px;font-weight:700">Send</button>
+    </div>
+    <div style="padding:4px 14px 9px;font-size:9px;color:#252535">Dates: "March 1" · "tomorrow" · "Sunday" · "next Monday"</div>
+  </div>
+
+  <!-- Yesterday Panel -->
+  <div id="yday-panel" style="display:none"></div>
+
+  <!-- Add Task Panel -->
+  <div id="add-panel" style="display:none;background:rgba(251,146,60,.04);border:1px solid rgba(251,146,60,.16);border-radius:14px;margin-bottom:14px;padding:12px">
+    <div id="add-title" style="font-size:9px;color:#fb923c;font-weight:700;letter-spacing:2px;font-family:'JetBrains Mono',monospace;margin-bottom:9px">ADD TASK</div>
+    <div style="display:flex;gap:7px;flex-wrap:wrap">
+      <input id="a-time"  class="addinp" placeholder="3:30 PM" style="width:100px">
+      <input id="a-task"  class="addinp" placeholder="Task description..." style="flex:1;min-width:150px">
+      <select id="a-cat" class="addinp">
+        <option value="custom">Reminder</option><option value="urgent">Urgent</option>
+        <option value="mainIG">Main IG</option><option value="newPages">New Pages</option>
+      </select>
+      <input id="a-dur" class="addinp" type="number" placeholder="mins" style="width:62px" value="30">
+    </div>
+    <input id="a-notes" class="addinp" placeholder="Notes — link, URL, details..." style="margin-top:7px;width:100%">
+    <div id="conflict-preview" style="display:none;margin-top:8px"></div>
+    <div style="display:flex;gap:7px;margin-top:9px">
+      <button id="a-submit" style="padding:6px 16px;border-radius:7px;background:#fb923c;color:#000;font-size:12px;font-weight:700">Add & Adjust Schedule</button>
+      <button id="a-cancel" style="padding:6px 12px;border-radius:7px;background:rgba(255,255,255,.05);color:#9ca3af;font-size:12px">Cancel</button>
+    </div>
+    <div style="margin-top:6px;font-size:9px;color:#374151">Conflicting tasks will automatically shift forward in time</div>
+  </div>
+
+  <!-- Task List -->
+  <div id="task-list"></div>
+  <div id="summary"></div>
+</div>
+
+<button id="fab">✦</button>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────────
+const DAYS=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const DABB=["SUN","MON","TUE","WED","THU","FRI","SAT"];
+const MONS=["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
+const CATS={
+  routine: {l:"Routine",           d:"#9ca3af",bg:"rgba(107,114,128,.12)"},
+  mainIG:  {l:"Main IG CharanMG3", d:"#f59e0b",bg:"rgba(245,158,11,.10)"},
+  newPages:{l:"New Pages",         d:"#06b6d4",bg:"rgba(6,182,212,.10)"},
+  youtube: {l:"YouTube",           d:"#ef4444",bg:"rgba(239,68,68,.10)"},
+  pinterest:{l:"Pinterest",        d:"#ec4899",bg:"rgba(236,72,153,.10)"},
+  break:   {l:"Break / Rest",      d:"#22c55e",bg:"rgba(34,197,94,.08)"},
+  custom:  {l:"Reminder",          d:"#a78bfa",bg:"rgba(167,139,250,.10)"},
+  urgent:  {l:"Urgent / Personal", d:"#fb923c",bg:"rgba(251,146,60,.10)"},
+};
+const BASE={
+  creator:[
+    {t:"7:30 AM", s:"Wake up — no rush 😴",                                               c:"routine",  d:30},
+    {t:"8:00 AM", s:"Lazy morning — coffee, breakfast, personal scroll",                  c:"break",    d:60},
+    {t:"9:00 AM", s:"Get ready / freshen up",                                             c:"routine",  d:60},
+    {t:"10:00 AM",s:"🔥 WORK — Trend research: scroll reels, lock today's post idea",     c:"mainIG",   d:30},
+    {t:"10:30 AM",s:"Main IG Post — create artwork / graphic / illustration",             c:"mainIG",   d:90},
+    {t:"12:00 PM",s:"Main IG Reel — shoot or animate, edit, audio & effects",            c:"mainIG",   d:30},
+    {t:"12:30 PM",s:"Lunch 🍽️ — full break, away from screen",                           c:"break",    d:60},
+    {t:"1:30 PM", s:"Post-lunch rest — nap, no screens 😴",                               c:"break",    d:60},
+    {t:"2:30 PM", s:"⏰ BACK — Final polish on main IG post + reel",                      c:"mainIG",   d:45},
+    {t:"3:15 PM", s:"Extra work — improve new page posts OR batch content",               c:"newPages", d:45},
+    {t:"4:00 PM", s:"Upload prep — caption, hashtags, SEO, cover image",                 c:"mainIG",   d:60},
+    {t:"5:00 PM", s:"🚀 UPLOAD — Post + Reel goes live on CharanMG3",                     c:"mainIG",   d:15},
+    {t:"5:15 PM", s:"Reply early comments, share to stories, boost engagement",           c:"mainIG",   d:45},
+    {t:"6:00 PM", s:"Free time 🎮 — full off mode",                                       c:"break",    d:120},
+    {t:"8:00 PM", s:"Dinner 🍛",                                                          c:"break",    d:60},
+    {t:"9:00 PM", s:"Chill after dinner 😌",                                              c:"break",    d:30},
+    {t:"9:30 PM", s:"🌙 NIGHT — New Page 1: niche research + create post",                c:"newPages", d:60},
+    {t:"10:30 PM",s:"New Page 2 — niche research + create post",                         c:"newPages", d:60},
+    {t:"11:30 PM",s:"Both new pages — captions, hashtags, schedule for tomorrow 5 PM",   c:"newPages", d:30},
+    {t:"12:00 AM",s:"Check DMs CharanMG3 + note tomorrow's post idea",                   c:"mainIG",   d:15},
+    {t:"12:15 AM",s:"Sleep 💤",                                                            c:"routine",  d:0},
+  ],
+  youtube:[
+    {t:"7:30 AM", s:"Wake up 😴",                                                          c:"routine",  d:30},
+    {t:"8:00 AM", s:"Lazy morning — coffee, breakfast, chill",                            c:"break",    d:60},
+    {t:"9:00 AM", s:"Get ready / freshen up",                                             c:"routine",  d:60},
+    {t:"10:00 AM",s:"🔥 WORK — Plan YouTube: topic, hook, full outline",                  c:"youtube",  d:60},
+    {t:"11:00 AM",s:"Write full YouTube script + gather B-roll / assets",                 c:"youtube",  d:90},
+    {t:"12:30 PM",s:"Lunch 🍽️",                                                           c:"break",    d:60},
+    {t:"1:30 PM", s:"Post-lunch rest 😴",                                                  c:"break",    d:60},
+    {t:"2:30 PM", s:"⏰ BACK — Record YouTube video",                                      c:"youtube",  d:60},
+    {t:"3:30 PM", s:"Extra work — polish new page posts or batch Pinterest",              c:"newPages", d:30},
+    {t:"4:00 PM", s:"Upload prep — YT title, description, thumbnail, SEO tags",          c:"youtube",  d:60},
+    {t:"5:00 PM", s:"🚀 UPLOAD — YouTube live + Pinterest schedule",                      c:"youtube",  d:30},
+    {t:"5:30 PM", s:"Pinterest — create 5–8 pins, optimize boards, keyword SEO",         c:"pinterest",d:90},
+    {t:"7:00 PM", s:"Free time 🎮",                                                        c:"break",    d:60},
+    {t:"8:00 PM", s:"Dinner 🍛",                                                           c:"break",    d:60},
+    {t:"9:00 PM", s:"Chill after dinner 😌",                                               c:"break",    d:30},
+    {t:"9:30 PM", s:"🌙 NIGHT — New Page 1: niche research + create post",                 c:"newPages", d:60},
+    {t:"10:30 PM",s:"New Page 2 — niche research + create post",                          c:"newPages", d:60},
+    {t:"11:30 PM",s:"Both new pages — captions, hashtags, schedule for tomorrow 5 PM",   c:"newPages", d:30},
+    {t:"12:00 AM",s:"Edit YT if not done + quick DM check",                              c:"youtube",  d:15},
+    {t:"12:15 AM",s:"Sleep 💤",                                                            c:"routine",  d:0},
+  ],
+  sunday:[
+    {t:"8:30 AM", s:"Wake up — full sleep in 😴",                                          c:"routine",  d:30},
+    {t:"9:00 AM", s:"Super lazy morning — coffee, food, lounge",                          c:"break",    d:90},
+    {t:"10:30 AM",s:"Weekly content planning — decide all pages this week",               c:"routine",  d:60},
+    {t:"11:30 AM",s:"Batch 10+ content ideas — fill content calendar",                   c:"routine",  d:60},
+    {t:"12:30 PM",s:"Lunch 🍽️",                                                           c:"break",    d:60},
+    {t:"1:30 PM", s:"Full rest — games, show, go outside 🎮",                             c:"break",    d:150},
+    {t:"4:00 PM", s:"Light IG post — easy graphic, repost or story",                     c:"mainIG",   d:60},
+    {t:"5:00 PM", s:"Optional: batch create 1–2 posts ahead for Monday",                 c:"mainIG",   d:60},
+    {t:"6:00 PM", s:"Chill time 🎮",                                                       c:"break",    d:60},
+    {t:"7:00 PM", s:"Dinner 🍛",                                                           c:"break",    d:60},
+    {t:"8:00 PM", s:"Post-dinner chill — no work stress",                                 c:"break",    d:90},
+    {t:"9:30 PM", s:"Set week schedule — finalize Monday tasks, set alarms",             c:"routine",  d:30},
+    {t:"10:00 PM",s:"Wind down — music, low-light",                                       c:"break",    d:60},
+    {t:"11:00 PM",s:"Sleep 💤",                                                            c:"routine",  d:0},
+  ],
+};
+
+// ── HELPERS ──────────────────────────────────────────────────────────────────
+function toKey(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function fromKey(k){const p=k.split("-");return new Date(+p[0],+p[1]-1,+p[2]);}
+function buildWeek(a){return Array.from({length:7},(_,i)=>{const d=new Date(a);d.setDate(d.getDate()+i);return d;});}
+function baseSched(w){if(w===0)return BASE.sunday;if(w===3)return BASE.youtube;return BASE.creator;}
+function dayType(w){if(w===0)return"Rest & Plan";if(w===3)return"YouTube + Pinterest";return"Creator Day";}
+
+function t2m(t){
+  if(!t)return 0;
+  const[tm,p]=t.split(" ");let[h,m]=tm.split(":").map(Number);
+  if(p==="PM"&&h!==12)h+=12;if(p==="AM"&&h===12)h=0;
+  const mins=h*60+m;return mins<420?mins+1440:mins;
+}
+function m2t(mins){
+  const real=((mins-1440)<420&&mins>=1440)?mins-1440:mins;
+  const h=Math.floor(real/60),m=real%60;
+  const p=h>=12?"PM":"AM",dh=h===0?12:h>12?h-12:h;
+  return dh+":"+(m<10?"0"+m:m)+" "+p;
+}
+function fmtD(d){return d>=60?Math.floor(d/60)+"h"+(d%60>0?" "+d%60+"m":""):d+"m";}
+function chkSVG(){return`<svg width="9" height="7" viewBox="0 0 9 7"><path d="M1 3.5L3.2 6L8 1" stroke="#000" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`;}
+function subChkSVG(){return`<svg width="7" height="5" viewBox="0 0 7 5"><path d="M1 2.5L2.8 4.5L6 1" stroke="#000" stroke-width="1.4" stroke-linecap="round" fill="none"/></svg>`;}
+
+function natDate(txt,today){
+  const t=txt.toLowerCase();
+  if(t.includes("today"))return new Date(today);
+  if(t.includes("tomorrow")){const d=new Date(today);d.setDate(d.getDate()+1);return d;}
+  const mN=["january","february","march","april","may","june","july","august","september","october","november","december"];
+  const mS=["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];
+  for(let i=0;i<12;i++){
+    for(const pat of[new RegExp(mN[i]+"\\s+(\\d{1,2})"),new RegExp(mS[i]+"\\s+(\\d{1,2})"),new RegExp("(\\d{1,2})\\s+"+mN[i]),new RegExp("(\\d{1,2})\\s+"+mS[i])]){
+      const m=t.match(pat);if(m)return new Date(today.getFullYear(),i,parseInt(m[1]));
+    }
+  }
+  return null;
+}
+
+// ── SMART SCHEDULE ADJUSTMENT ────────────────────────────────────────────────
+// When a new task is inserted, shift any conflicting CUSTOM tasks forward.
+// Base tasks are fixed (can't move them), but we detect and flag conflicts.
+function insertAndAdjust(key, newTask) {
+  const existing = customTasks[key] || [];
+  const newStart = t2m(newTask.t);
+  const newEnd   = newStart + (newTask.d || 30);
+
+  // Find custom tasks that would conflict (start during our new task)
+  // Sort existing by time
+  let customs = existing.slice().sort((a,b)=>t2m(a.t)-t2m(b.t));
+
+  // Add the new task
+  customs.push({...newTask, id: Date.now()});
+  customs.sort((a,b)=>t2m(a.t)-t2m(b.t));
+
+  // Now cascade: for each pair of consecutive custom tasks, if they overlap, push the later one forward
+  for(let i=0;i<customs.length-1;i++){
+    const cur = customs[i];
+    const next = customs[i+1];
+    const curEnd = t2m(cur.t) + (cur.d||30);
+    if(t2m(next.t) < curEnd){
+      // Push next task forward to end of current task
+      customs[i+1] = {...next, t: m2t(curEnd)};
+    }
+  }
+
+  customTasks[key] = customs;
+  return customs;
+}
+
+// Check if a new task time conflicts with base schedule tasks (read-only warning)
+function checkBaseConflicts(dow, newTime, dur) {
+  const base = baseSched(dow);
+  const newStart = t2m(newTime);
+  const newEnd = newStart + dur;
+  const conflicts = [];
+  base.forEach(bt=>{
+    const bs = t2m(bt.t);
+    const be = bs + (bt.d||0);
+    if(newStart < be && newEnd > bs && bt.c !== "routine" && bt.c !== "break") {
+      conflicts.push(bt);
+    }
+  });
+  return conflicts;
+}
+
+// ── STATE ────────────────────────────────────────────────────────────────────
+const today=new Date();today.setHours(0,0,0,0);
+const todayKey=toKey(today);
+let week=buildWeek(today);
+let selDate=new Date(today),selKey=todayKey,selDow=today.getDay();
+let checked    ={};
+let customTasks={};
+let subTasks   ={};
+let apiKey     ="";
+let aiHist=[{r:"a",s:"Hey! 👋 Tell me about a collab, reminder, or date — like 'Nike form March 2 at 6pm'. I'll add it and auto-adjust your schedule if needed."}];
+let showAI=false,showYday=false,showAdd=false;
+
+// ── PERSISTENCE: File System Access API + localStorage fallback ───────────────
+// File handle stored in IndexedDB so it survives page reload
+let _fileHandle = null;  // FileSystemFileHandle
+const IDB_NAME="cros-db", IDB_STORE="handles", IDB_KEY="datafile";
+
+function openIDB(){
+  return new Promise((res,rej)=>{
+    const req=indexedDB.open(IDB_NAME,1);
+    req.onupgradeneeded=e=>e.target.result.createObjectStore(IDB_STORE);
+    req.onsuccess=e=>res(e.target.result);
+    req.onerror=e=>rej(e);
+  });
+}
+async function getStoredHandle(){
+  try{
+    const db=await openIDB();
+    return new Promise((res)=>{
+      const tx=db.transaction(IDB_STORE,"readonly");
+      const req=tx.objectStore(IDB_STORE).get(IDB_KEY);
+      req.onsuccess=e=>res(e.target.result||null);
+      req.onerror=()=>res(null);
+    });
+  }catch(e){return null;}
+}
+async function storeHandle(handle){
+  try{
+    const db=await openIDB();
+    const tx=db.transaction(IDB_STORE,"readwrite");
+    tx.objectStore(IDB_STORE).put(handle,IDB_KEY);
+  }catch(e){}
+}
+
+function getPayload(){
+  return {checked,customTasks,subTasks,apiKey,savedAt:new Date().toISOString(),version:2};
+}
+function loadPayload(d){
+  if(d.checked)     checked=d.checked;
+  if(d.customTasks) customTasks=d.customTasks;
+  if(d.subTasks)    subTasks=d.subTasks;
+  if(d.apiKey)    { apiKey=d.apiKey; }
+}
+
+// Write to the linked file
+async function writeFile(){
+  if(!_fileHandle) return false;
+  try{
+    // Check we still have write permission
+    const perm = await _fileHandle.queryPermission({mode:"readwrite"});
+    if(perm!=="granted"){
+      const req = await _fileHandle.requestPermission({mode:"readwrite"});
+      if(req!=="granted") return false;
+    }
+    const writable=await _fileHandle.createWritable();
+    await writable.write(JSON.stringify(getPayload(),null,2));
+    await writable.close();
+    return true;
+  }catch(e){return false;}
+}
+
+function showSaveInd(ok){
+  const ind=document.getElementById("save-ind");
+  if(!ind)return;
+  ind.textContent=ok?"💾 saved to file":"💾 saved locally";
+  ind.style.color=ok?"#22c55e":"#f59e0b";
+  clearTimeout(ind._t);
+  ind._t=setTimeout(()=>{ind.textContent="";},2500);
+}
+
+async function save(){
+  // Always save to localStorage as backup
+  localStorage.setItem("cros-data2", JSON.stringify(getPayload()));
+  // Try to write to file
+  const ok=await writeFile();
+  showSaveInd(ok);
+}
+
+// Pick / create the save file — called once on first use
+async function pickSaveFile(){
+  if(!window.showSaveFilePicker){
+    alert("Your browser doesn't support direct file saving.\nData is saved to localStorage instead.\nUse Chrome or Edge for best experience.");
+    return;
+  }
+  try{
+    const handle=await window.showSaveFilePicker({
+      suggestedName:"creator-os-data.json",
+      types:[{description:"JSON Data",accept:{"application/json":[".json"]}}],
+      startIn:"documents"
+    });
+    _fileHandle=handle;
+    await storeHandle(handle);
+    await save();
+    renderFileStatus();
+    alert("✅ Save file linked!\n\nYour data will now auto-save to this file every time you make a change. Just keep the file where it is.");
+  }catch(e){
+    if(e.name!=="AbortError") alert("Couldn't create save file: "+e.message);
+  }
+}
+
+// Pick an existing file to load from
+async function pickLoadFile(){
+  if(!window.showOpenFilePicker){
+    // Fallback
+    const inp=document.createElement("input");inp.type="file";inp.accept=".json";
+    inp.onchange=e=>{
+      const file=e.target.files[0];if(!file)return;
+      const r=new FileReader();
+      r.onload=ev=>{
+        try{
+          loadPayload(JSON.parse(ev.target.result));
+          localStorage.setItem("cros-data2",JSON.stringify(getPayload()));
+          renderAPIKey();renderAll();alert("✅ Data loaded!");
+        }catch(err){alert("❌ Invalid file.");}
+      };r.readAsText(file);
+    };inp.click();
+    return;
+  }
+  try{
+    const [handle]=await window.showOpenFilePicker({
+      types:[{description:"JSON Data",accept:{"application/json":[".json"]}}]
+    });
+    const file=await handle.getFile();
+    const text=await file.text();
+    loadPayload(JSON.parse(text));
+    // Also link this file for future saves
+    _fileHandle=handle;
+    await storeHandle(handle);
+    await save();
+    renderAPIKey();renderAll();
+    renderFileStatus();
+    alert("✅ Data loaded and file linked for auto-save!");
+  }catch(e){
+    if(e.name!=="AbortError") alert("Error: "+e.message);
+  }
+}
+
+function renderFileStatus(){
+  const el=document.getElementById("file-status");
+  if(!el)return;
+  if(_fileHandle){
+    el.innerHTML=`<span style="color:#22c55e">💾 Auto-saving to <b>${_fileHandle.name}</b></span> <button onclick="pickSaveFile()" style="font-size:9px;color:#6b7280;text-decoration:underline;border:none;background:none;cursor:pointer">change file</button>`;
+  }else{
+    el.innerHTML=`<span style="color:#f59e0b">⚠ No save file linked — data only in browser cache.</span> <button onclick="pickSaveFile()" style="font-size:10px;color:#fbbf24;font-weight:700;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.25);border-radius:6px;padding:3px 9px;cursor:pointer">📁 Link Save File</button>`;
+  }
+}
+
+// Load data on startup
+async function initData(){
+  // 1. Try to restore file handle from IndexedDB
+  const stored=await getStoredHandle();
+  if(stored){
+    try{
+      // Verify permission
+      const perm=await stored.queryPermission({mode:"readwrite"});
+      if(perm==="granted"||perm==="prompt"){
+        _fileHandle=stored;
+        const file=await stored.getFile();
+        const text=await file.text();
+        loadPayload(JSON.parse(text));
+        renderAPIKey();renderAll();renderFileStatus();
+        return;
+      }
+    }catch(e){/* file moved/deleted, fall through */}
+  }
+  // 2. Fallback: load from localStorage
+  try{
+    const raw=localStorage.getItem("cros-data2")||localStorage.getItem("cros-chk4");
+    if(raw){
+      // Try new format first
+      try{ loadPayload(JSON.parse(raw)); }
+      catch(e){
+        // Old format: separate keys
+        const chk=localStorage.getItem("cros-chk4");
+        const tsk=localStorage.getItem("cros-tasks4");
+        const sub=localStorage.getItem("cros-subs4");
+        const key=localStorage.getItem("cros-apikey");
+        if(chk) checked=JSON.parse(chk);
+        if(tsk) customTasks=JSON.parse(tsk);
+        if(sub) subTasks=JSON.parse(sub);
+        if(key) apiKey=key;
+      }
+    }
+  }catch(e){}
+  renderAPIKey();renderAll();renderFileStatus();
+}
+
+function getAllTasks(key,dow){
+  const base=baseSched(dow);
+  const custom=(customTasks[key]||[]).slice().sort((a,b)=>t2m(a.t)-t2m(b.t));
+  return[...base,...custom].sort((a,b)=>t2m(a.t)-t2m(b.t));
+}
+
+// ── API KEY UI ───────────────────────────────────────────────────────────────
+function renderAPIKey(){
+  const banner=document.getElementById("apikey-banner");
+  const ok=document.getElementById("apikey-ok");
+  if(apiKey.startsWith("sk-")){
+    banner.style.display="none";ok.style.display="flex";
+  }else{
+    banner.style.display="flex";ok.style.display="none";
+  }
+}
+document.getElementById("apikey-save").onclick=()=>{
+  const v=document.getElementById("apikey-inp").value.trim();
+  if(!v){alert("Please paste your API key");return;}
+  apiKey=v; save(); renderAPIKey();
+};
+document.getElementById("apikey-change").onclick=()=>{
+  apiKey=""; save(); renderAPIKey();
+};
+document.getElementById("btn-key").onclick=()=>{
+  apiKey=""; save(); renderAPIKey();
+};
+
+// ── RENDER TABS ───────────────────────────────────────────────────────────────
+function renderTabs(){
+  const wrap=document.getElementById("tabs");wrap.innerHTML="";
+  week.forEach((d,i)=>{
+    const dk=toKey(d),dw=d.getDay(),isSel=dk===selKey,isTod=dk===todayKey;
+    const hasC=(customTasks[dk]||[]).length>0;
+    const acc=dw===3?"#7c3aed":dw===0?"#22c55e":"#f59e0b";
+    const prev=i>0?week[i-1]:null;
+    const showM=i===0||(prev&&prev.getMonth()!==d.getMonth());
+    const btn=document.createElement("button");
+    btn.className="dtab";
+    btn.style.cssText=`background:${isSel?acc:isTod?acc+"1a":"rgba(255,255,255,.04)"};color:${isSel?"#000":isTod?acc:"#6b7280"};border:${isTod&&!isSel?"1px solid "+acc+"44":"1px solid transparent"}`;
+    btn.innerHTML=`<div class="ta">${DABB[dw]}</div><div class="tn">${d.getDate()}</div><div class="tm">${showM?MONS[d.getMonth()]:""}</div>${isTod?`<div style="width:3px;height:3px;border-radius:50%;background:${isSel?"#00000088":acc};margin:2px auto 0"></div>`:""}${hasC&&!isSel?`<div style="width:4px;height:4px;border-radius:50%;background:#a78bfa;margin:1px auto 0;opacity:.75"></div>`:""}`;
+    btn.onclick=()=>{selDate=new Date(d);selKey=dk;selDow=dw;renderAll();};
+    wrap.appendChild(btn);
+  });
+}
+
+// ── RENDER HEADER ─────────────────────────────────────────────────────────────
+function renderHeader(){
+  const isToday=selKey===todayKey;
+  document.getElementById("date-lbl").textContent=DAYS[selDow].toUpperCase()+" · "+selDate.getDate()+" "+MONS[selDate.getMonth()]+" "+selDate.getFullYear();
+  document.getElementById("view-lbl").style.display=isToday?"none":"inline";
+  const all=getAllTasks(selKey,selDow),chk=checked[selKey]||{};
+  const done=Object.values(chk).filter(Boolean).length;
+  const pct=all.length>0?Math.round((done/all.length)*100):0;
+  document.getElementById("pbar").style.width=pct+"%";
+  document.getElementById("ppct").textContent=pct+"%";
+  document.getElementById("ig-n").textContent=all.filter((t,i)=>t.c==="mainIG"  &&chk["t"+i]).length;
+  document.getElementById("pg-n").textContent=all.filter((t,i)=>t.c==="newPages"&&chk["t"+i]).length;
+  document.getElementById("tc").textContent=done+"/"+all.length;
+}
+
+// ── RENDER BADGE ──────────────────────────────────────────────────────────────
+function renderBadge(){
+  const b=document.getElementById("daybadge"),isYT=selDow===3,isSun=selDow===0;
+  b.textContent=dayType(selDow).toUpperCase();
+  b.style.cssText="padding:4px 12px;border-radius:20px;font-size:9px;font-weight:700;letter-spacing:1.5px;font-family:'JetBrains Mono',monospace;"+(isYT?"background:rgba(124,58,237,.15);color:#a78bfa;border:1px solid rgba(124,58,237,.22)":isSun?"background:rgba(34,197,94,.1);color:#22c55e;border:1px solid rgba(34,197,94,.18)":"background:rgba(245,158,11,.1);color:#f59e0b;border:1px solid rgba(245,158,11,.18)");
+}
+
+// ── RENDER TASKS ──────────────────────────────────────────────────────────────
+function renderTasks(){
+  const list=document.getElementById("task-list");
+  list.innerHTML="";list.classList.remove("fadein");void list.offsetWidth;list.classList.add("fadein");
+  const all=getAllTasks(selKey,selDow),chk=checked[selKey]||{};
+  const isToday=selKey===todayKey,now=new Date(),nm=now.getHours()*60+now.getMinutes();
+  let curIdx=-1;
+  if(isToday){for(let i=all.length-1;i>=0;i--){if(t2m(all[i].t)<=nm){curIdx=i;break;}}}
+
+  // Detect conflicts between custom tasks and base tasks for display
+  const customSet=new Set((customTasks[selKey]||[]).map(t=>t.id));
+
+  all.forEach((item,idx)=>{
+    const tk="t"+idx,isChk=!!chk[tk],isCur=idx===curIdx;
+    const isPast=isToday&&t2m(item.t)<nm&&!isCur;
+    const isCustom=!!item.id;
+    const cat=CATS[item.c]||CATS.custom;
+
+    // Check if this custom task overlaps a base task
+    let hasConflict=false;
+    if(isCustom){
+      const itemStart=t2m(item.t),itemEnd=itemStart+(item.d||30);
+      baseSched(selDow).forEach(bt=>{
+        const bs=t2m(bt.t),be=bs+(bt.d||0);
+        if(itemStart<be&&itemEnd>bs)hasConflict=true;
+      });
+    }
+
+    const subs=subTasks[selKey+"-"+tk]||[];
+    const sdone=subs.filter(s=>s.done).length;
+
+    const entry=document.createElement("div");entry.className="tent";
+
+    // Time col
+    const tc=document.createElement("div");tc.className="tcol";
+    tc.textContent=item.t;
+    tc.style.color=isCur?"#f59e0b":isPast?"#1c1c28":"#3a3a50";
+    if(isCur)tc.style.fontWeight="700";
+
+    // Timeline
+    const tlc=document.createElement("div");tlc.className="tlcol";
+    const dot=document.createElement("div");dot.className="tldot";
+    dot.style.width=isCur?"13px":"7px";dot.style.height=isCur?"13px":"7px";
+    dot.style.background=isChk?"#22c55e":isCur?"#f59e0b":isPast?"#181825":cat.d;
+    if(isCur){dot.style.border="2px solid rgba(245,158,11,.3)";dot.classList.add("pulse");}
+    tlc.appendChild(dot);
+    if(idx<all.length-1){
+      const line=document.createElement("div");line.className="tlline";
+      line.style.background=isPast?"#111118":"rgba(255,255,255,.04)";
+      tlc.appendChild(line);
+    }
+
+    // Card
+    const cc=document.createElement("div");cc.className="ccol";
+    const card=document.createElement("div");card.className="tcard"+(isCur?" is-current":"");
+    card.style.background=isCur?"":isChk?"rgba(34,197,94,.04)":cat.bg;
+    card.style.border=isCur?"":isChk?"1px solid rgba(34,197,94,.13)":"1px solid rgba(255,255,255,.03)";
+    card.style.opacity=isPast&&!isCur?.38:1;
+    card.onclick=()=>{if(!checked[selKey])checked[selKey]={};checked[selKey][tk]=!checked[selKey][tk];save();renderHeader();renderTasks();};
+
+    const cb=document.createElement("div");cb.className="chkb";
+    cb.style.background=isChk?"#22c55e":"transparent";
+    cb.style.borderColor=isChk?"#22c55e":"rgba(255,255,255,.12)";
+    if(isChk)cb.innerHTML=chkSVG();
+
+    const txd=document.createElement("div");txd.style.cssText="flex:1;min-width:0";
+    const ttl=document.createElement("div");ttl.className="ttitle"+(isCur?" is-current":"");
+    ttl.style.color=isChk?"#3a3a50":isCur?"#fbbf24":"#e4e0d8";
+    ttl.style.fontWeight=isCur?"700":"500";
+    if(isChk)ttl.style.textDecoration="line-through";
+    ttl.innerHTML=item.s+(isCur?'<span class="nowbadge">NOW</span>':"");
+
+    const meta=document.createElement("div");meta.className="tmeta"+(isCur?" is-current":"");
+    const cl=document.createElement("span");cl.style.color=cat.d;cl.style.fontFamily="'JetBrains Mono',monospace";cl.textContent=cat.l;meta.appendChild(cl);
+    if(item.d>0){const dl=document.createElement("span");dl.style.color="#22222e";dl.textContent="· "+fmtD(item.d);meta.appendChild(dl);}
+    if(item.notes){const nl=document.createElement("span");nl.style.color="#a78bfa";nl.textContent="📌 "+item.notes;meta.appendChild(nl);}
+    if(subs.length>0){const sl=document.createElement("span");sl.style.color="#374151";sl.style.fontFamily="'JetBrains Mono',monospace";sl.textContent="· "+sdone+"/"+subs.length+" sub";meta.appendChild(sl);}
+    if(hasConflict){const fl=document.createElement("span");fl.className="conflict-badge";fl.textContent="⚠ overlaps base";meta.appendChild(fl);}
+    txd.appendChild(ttl);txd.appendChild(meta);
+    card.appendChild(cb);card.appendChild(txd);
+
+    if(isCustom){
+      const db=document.createElement("button");db.style.cssText="font-size:15px;color:#2a2a3a;padding:0 2px;flex-shrink:0;align-self:center";
+      db.textContent="×";
+      db.onclick=e=>{e.stopPropagation();customTasks[selKey]=(customTasks[selKey]||[]).filter(t=>t.id!==item.id);save();renderAll();};
+      card.appendChild(db);
+    }
+    cc.appendChild(card);
+
+    // Subtasks
+    if(subs.length>0){
+      const sw=document.createElement("div");sw.className="subwrap";
+      subs.forEach(s=>{
+        const si=document.createElement("div");si.className="subi";
+        const scb=document.createElement("div");scb.className="subcb";
+        scb.style.background=s.done?"#22c55e":"transparent";scb.style.borderColor=s.done?"#22c55e":"rgba(255,255,255,.09)";
+        if(s.done)scb.innerHTML=subChkSVG();
+        const st=document.createElement("span");st.className="subtxt";st.textContent=s.text;
+        if(s.done){st.style.textDecoration="line-through";st.style.color="#2a2a3a";}
+        si.appendChild(scb);si.appendChild(st);
+        si.onclick=()=>{const k=selKey+"-"+tk;subTasks[k]=(subTasks[k]||[]).map(x=>x.id===s.id?{...x,done:!x.done}:x);save();renderTasks();};
+        sw.appendChild(si);
+      });
+      cc.appendChild(sw);
+    }
+
+    // Sub input
+    const sr=document.createElement("div");sr.className="sirow";
+    const si=document.createElement("input");si.className="sinp";si.placeholder="+ sub-task...";
+    const sb=document.createElement("button");sb.className="sadd";sb.textContent="add";
+    si.oninput=()=>{sb.style.display=si.value.trim()?"inline":"none";};
+    si.onclick=e=>e.stopPropagation();
+    const doAdd=()=>{if(!si.value.trim())return;const k=selKey+"-"+tk;if(!subTasks[k])subTasks[k]=[];subTasks[k].push({id:Date.now(),text:si.value.trim(),done:false});save();si.value="";sb.style.display="none";renderTasks();};
+    si.onkeydown=e=>{if(e.key==="Enter")doAdd();};
+    sb.onclick=e=>{e.stopPropagation();doAdd();};
+    sr.appendChild(si);sr.appendChild(sb);cc.appendChild(sr);
+
+    entry.appendChild(tc);entry.appendChild(tlc);entry.appendChild(cc);
+    list.appendChild(entry);
+  });
+
+  // Summary
+  const sumItems=[
+    {l:"Work Starts",v:"10:00 AM",   c:"#f59e0b"},
+    {l:"Upload",     v:"5:00 PM 🚀", c:"#ef4444"},
+    {l:"Night Work", v:selDow===0?"—":"9:30 PM",c:"#06b6d4"},
+    {l:"Lights Out", v:selDow===0?"11:00 PM":"12:15 AM",c:"#4b5563"},
+  ];
+  document.getElementById("summary").innerHTML=sumItems.map(s=>`<div><div class="sv" style="color:${s.c}">${s.v}</div><div class="sl">${s.l}</div></div>`).join("");
+}
+
+// ── RENDER YESTERDAY ──────────────────────────────────────────────────────────
+function renderYday(){
+  const p=document.getElementById("yday-panel");
+  if(!showYday){p.style.display="none";return;}
+  p.style.display="block";
+  const yd=new Date(today);yd.setDate(yd.getDate()-1);
+  const yk=toKey(yd),ydw=yd.getDay();
+  const all=getAllTasks(yk,ydw),chk=checked[yk]||{};
+  const done=all.filter((_,i)=>!!chk["t"+i]);
+  const missed=all.filter((t,i)=>!chk["t"+i]&&t.c!=="break"&&t.c!=="routine");
+  const lbl=DABB[ydw]+" "+yd.getDate()+" "+MONS[yd.getMonth()];
+  const pct=Math.round((done.length/Math.max(all.length,1))*100);
+  p.innerHTML=`<div style="background:rgba(100,116,139,.06);border:1px solid rgba(100,116,139,.16);border-radius:14px;overflow:hidden">
+    <div style="padding:10px 14px;border-bottom:1px solid rgba(100,116,139,.1);display:flex;justify-content:space-between;align-items:center">
+      <div style="font-size:9px;color:#94a3b8;font-weight:700;letter-spacing:2px;font-family:'JetBrains Mono',monospace">◀ YESTERDAY · ${lbl}</div>
+      <div style="display:flex;gap:10px;font-size:10px;font-family:'JetBrains Mono',monospace"><span style="color:#22c55e">✓ ${done.length} done</span><span style="color:#ef4444">✗ ${missed.length} missed</span></div>
+    </div>
+    <div style="padding:10px 14px;display:flex;gap:12px;flex-wrap:wrap">
+      <div style="flex:1;min-width:140px">
+        <div style="font-size:9px;color:#22c55e;font-weight:700;letter-spacing:1.5px;font-family:'JetBrains Mono',monospace;margin-bottom:7px">COMPLETED</div>
+        ${done.length===0?'<div style="font-size:11px;color:#374151">Nothing checked</div>':done.map(t=>`<div style="display:flex;align-items:flex-start;gap:6px;margin-bottom:5px"><span style="color:#22c55e;font-size:11px;margin-top:1px;flex-shrink:0">✓</span><div><div style="font-size:11px;color:#6b7280;text-decoration:line-through;line-height:1.3">${t.s}</div><div style="font-size:9px;color:#2a2a3a;font-family:'JetBrains Mono',monospace">${t.t}</div></div></div>`).join("")}
+      </div>
+      <div style="flex:1;min-width:140px">
+        <div style="font-size:9px;color:#ef4444;font-weight:700;letter-spacing:1.5px;font-family:'JetBrains Mono',monospace;margin-bottom:7px">MISSED / SKIPPED</div>
+        ${missed.length===0?'<div style="font-size:11px;color:#374151">All work done! 🎉</div>':missed.map(t=>`<div style="display:flex;align-items:flex-start;gap:6px;margin-bottom:5px"><span style="color:#ef4444;font-size:11px;margin-top:1px;flex-shrink:0">✗</span><div><div style="font-size:11px;color:#9ca3af;line-height:1.3">${t.s}</div><div style="font-size:9px;color:#2a2a3a;font-family:'JetBrains Mono',monospace">${t.t} · ${(CATS[t.c]||CATS.custom).l}</div></div></div>`).join("")}
+      </div>
+    </div>
+    <div style="padding:8px 14px 10px;border-top:1px solid rgba(100,116,139,.07);display:flex;justify-content:space-between;align-items:center">
+      <button id="yday-open" style="font-size:10px;color:#94a3b8;padding:4px 10px;border-radius:7px;background:rgba(100,116,139,.1);border:1px solid rgba(100,116,139,.15);cursor:pointer">Open ${lbl} →</button>
+      <div style="font-size:9px;color:#1e1e2e;font-family:'JetBrains Mono',monospace">${pct}% completion</div>
+    </div>
+  </div>`;
+  document.getElementById("yday-open").onclick=()=>{selDate=new Date(yd);selKey=yk;selDow=ydw;showYday=false;renderAll();};
+}
+
+// ── RENDER AI ─────────────────────────────────────────────────────────────────
+function renderAI(){
+  const panel=document.getElementById("ai-panel"),fab=document.getElementById("fab");
+  panel.style.display=showAI?"block":"none";
+  fab.style.display=showAI?"none":"flex";
+  document.getElementById("btn-ai").textContent="✦ AI "+(showAI?"▲":"▼");
+  const area=document.getElementById("chat");area.innerHTML="";
+  aiHist.forEach(m=>{
+    const wrap=document.createElement("div");wrap.className="bubble-wrap"+(m.r==="u"?" u":"");
+    const bub=document.createElement("div");bub.className="bubble "+(m.r==="u"?"bu":"ba");bub.textContent=m.s;
+    wrap.appendChild(bub);area.appendChild(wrap);
+  });
+  area.scrollTop=area.scrollHeight;
+}
+
+// ── RENDER ADD TASK ───────────────────────────────────────────────────────────
+function renderAdd(){
+  const p=document.getElementById("add-panel");p.style.display=showAdd?"block":"none";
+  if(showAdd)document.getElementById("add-title").textContent="ADD TO "+DAYS[selDow].toUpperCase()+" · "+selDate.getDate()+" "+MONS[selDate.getMonth()]+" "+selDate.getFullYear();
+}
+
+// Live conflict preview as user types time
+document.getElementById("a-time").oninput=function(){
+  const preview=document.getElementById("conflict-preview");
+  const time=this.value.trim(),dur=parseInt(document.getElementById("a-dur").value)||30;
+  if(!time.match(/\d+:\d+\s*(AM|PM)/i)){preview.style.display="none";return;}
+  const conflicts=checkBaseConflicts(selDow,time,dur);
+  if(conflicts.length>0){
+    preview.style.display="block";
+    preview.innerHTML=`<div style="background:rgba(251,146,60,.07);border:1px solid rgba(251,146,60,.2);border-radius:9px;padding:8px 11px;font-size:11px;color:#fb923c">⚠ Overlaps with base schedule: ${conflicts.map(c=>c.s.substring(0,40)).join(", ")}. Your custom tasks nearby will auto-shift.</div>`;
+  }else{preview.style.display="none";}
+};
+
+// ── RENDER ALL ────────────────────────────────────────────────────────────────
+function renderAll(){renderTabs();renderHeader();renderBadge();renderTasks();renderYday();renderAI();renderAdd();}
+
+// ── ADD TASK SUBMIT ───────────────────────────────────────────────────────────
+document.getElementById("a-submit").onclick=()=>{
+  const time=document.getElementById("a-time").value.trim();
+  const task=document.getElementById("a-task").value.trim();
+  if(!time||!task){alert("Please enter time and task");return;}
+  const newTask={t:time,s:task,c:document.getElementById("a-cat").value,d:parseInt(document.getElementById("a-dur").value)||30,notes:document.getElementById("a-notes").value.trim()};
+  insertAndAdjust(selKey,newTask);
+  save();
+  ["a-time","a-task","a-notes"].forEach(id=>document.getElementById(id).value="");
+  document.getElementById("a-dur").value="30";
+  document.getElementById("conflict-preview").style.display="none";
+  showAdd=false;renderAll();
+};
+document.getElementById("a-cancel").onclick=()=>{showAdd=false;document.getElementById("conflict-preview").style.display="none";renderAdd();};
+
+// ── AI SEND ───────────────────────────────────────────────────────────────────
+const SYS=`You are a personal assistant inside creator CharanMG3's daily timetable. Instagram @chillvibes.art (300k+) + 2 new pages + YouTube + Pinterest.
+Schedule: Wake 7:30→lazy until 10→work 10AM-12:30PM (main IG)→lunch+rest 12:30-2:30→work 2:30-5→upload 5PM daily→free 5-8→dinner 8-9:30→night 9:30-12:15AM (new pages). Wed=YouTube. Sun=rest.
+Respond ONLY in JSON:
+{"action":"add","date":"YYYY-MM-DD","time":"H:MM AM/PM","task":"desc","cat":"custom","duration":30,"notes":"","message":"short confirmation"}
+{"action":"reschedule","message":"friendly explanation"}
+{"action":"skip","message":"supportive message"}
+{"action":"chat","message":"friendly response"}
+Always include "date" field when user mentions a specific day or date. Keep messages under 2 sentences.`;
+
+async function sendAI(){
+  if(!apiKey.startsWith("sk-")){
+    alert("Please enter your Anthropic API key first using the ⚙ API Key button");return;
+  }
+  const inp=document.getElementById("ai-inp"),msg=inp.value.trim();if(!msg)return;
+  inp.value="";aiHist.push({r:"u",s:msg});renderAI();
+  const area=document.getElementById("chat");
+  const th=document.createElement("div");th.className="bubble-wrap";th.innerHTML='<div class="bubble ba" style="color:#4b5563">thinking...</div>';
+  area.appendChild(th);area.scrollTop=area.scrollHeight;
+
+  const wk=week.map(d=>`${DABB[d.getDay()]} ${d.getDate()} ${MONS[d.getMonth()]}=${toKey(d)}`).join(" | ");
+  const ctx=`TODAY:${DAYS[today.getDay()]} ${today.getDate()} ${MONS[today.getMonth()]} ${today.getFullYear()} (${todayKey}). Time:${new Date().toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"})}. Week:${wk}`;
+  try{
+    const res=await fetch("https://api.anthropic.com/v1/messages",{
+      method:"POST",
+      headers:{"Content-Type":"application/json","x-api-key":apiKey,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
+      body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:400,system:SYS+"\n\n"+ctx,
+        messages:aiHist.map(m=>({role:m.r==="u"?"user":"assistant",content:m.s}))})
+    });
+    const data=await res.json();
+    if(data.error){area.removeChild(th);aiHist.push({r:"a",s:"API Error: "+data.error.message});renderAI();return;}
+    const raw=data.content?.map(c=>c.text||"").join("")||"";
+    let p;try{p=JSON.parse(raw.replace(/```json|```/g,"").trim());}catch(e){p={action:"chat",message:raw};}
+    area.removeChild(th);
+    let reply=p.message||"Done!";
+
+    if(p.action==="add"&&p.time&&p.task){
+      let tk=selKey;
+      if(p.date)tk=p.date;else{const g=natDate(msg,today);if(g)tk=toKey(g);}
+      // Use smart insert with auto-adjust
+      const newTask={t:p.time,s:p.task,c:p.cat||"custom",d:p.duration||30,notes:p.notes||""};
+      insertAndAdjust(tk,newTask);
+      save();
+      const td=fromKey(tk);
+      selDate=new Date(td);selKey=tk;selDow=td.getDay();
+      if(!week.some(d=>toKey(d)===tk))week=buildWeek(today);
+      renderAll();
+      const tdn=DABB[td.getDay()]+" "+td.getDate()+" "+MONS[td.getMonth()];
+      reply=`✅ Added "${p.task}" on ${tdn} at ${p.time}${p.notes?" — "+p.notes:""}. Schedule adjusted if needed.`;
+    }
+    aiHist.push({r:"a",s:reply});
+  }catch(e){
+    try{area.removeChild(th);}catch(e2){}
+    aiHist.push({r:"a",s:"Request failed: "+e.message+". Check your API key."});
+  }
+  renderAI();
+}
+
+// ── EVENTS ────────────────────────────────────────────────────────────────────
+document.getElementById("btn-ai").onclick=()=>{showAI=!showAI;renderAI();};
+document.getElementById("fab").onclick=()=>{showAI=true;renderAI();};
+document.getElementById("btn-add").onclick=()=>{showAdd=!showAdd;renderAdd();};
+document.getElementById("btn-yday").onclick=()=>{showYday=!showYday;renderYday();};
+document.getElementById("ai-send").onclick=sendAI;
+document.getElementById("ai-inp").onkeydown=e=>{if(e.key==="Enter")sendAI();};
+
+// Clock tick
+setInterval(()=>{
+  document.getElementById("time-disp").textContent=new Date().toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"});
+  renderHeader();renderTasks();
+},30000);
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+document.getElementById("time-disp").textContent=new Date().toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"});
+initData(); // async: loads file or localStorage, then renders
+</script>
+</body>
+</html>
